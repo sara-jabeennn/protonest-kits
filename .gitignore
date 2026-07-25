@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +40,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# ad-hoc E2E screenshots (docs/screenshots/ holds the curated copies that ARE committed)
+scripts/.e2e-screenshots/
+
+# local harness state, unrelated to the app
+.claude/

@@ -1,0 +1,300 @@
+// ProtoNest Kits — Prisma schema
+// BOM-based shared-component inventory e-commerce data model.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum Difficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH_ON_DELIVERY
+}
+
+enum InventoryMovementType {
+  PURCHASE
+  ORDER_DEDUCTION
+  CANCELLATION_RESTORE
+  MANUAL_ADJUSTMENT
+}
+
+enum ContactMessageStatus {
+  NEW
+  READ
+  RESOLVED
+}
+
+// ---------------------------------------------------------------------------
+// Auth / Users
+// ---------------------------------------------------------------------------
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(CUSTOMER)
+  phone        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions        Session[]
+  cart            Cart?
+  orders          Order[]
+  inventoryMoves  InventoryMovement[] @relation("PerformedBy")
+
+  @@index([role])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Catalogue
+// ---------------------------------------------------------------------------
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  imageUrl    String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  products Product[]
+}
+
+model Product {
+  id                  String     @id @default(cuid())
+  name                String
+  slug                String     @unique
+  sku                 String     @unique
+  shortDescription    String
+  description         String
+  price               Decimal    @db.Decimal(10, 2)
+  compareAtPrice      Decimal?   @db.Decimal(10, 2)
+  categoryId          String
+  difficulty          Difficulty
+  estimatedBuildHours  Decimal    @db.Decimal(4, 1)
+  technologies        String[]
+  learningOutcomes    String[]
+  specifications      Json?
+  images              String[]
+  isFeatured          Boolean    @default(false)
+  isActive            Boolean    @default(true)
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  category   Category          @relation(fields: [categoryId], references: [id])
+  components ProductComponent[]
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@index([slug])
+  @@index([categoryId])
+  @@index([isActive])
+  @@index([isFeatured])
+}
+
+model Component {
+  id             String   @id @default(cuid())
+  name           String
+  sku            String   @unique
+  description    String?
+  stockQuantity  Int      @default(0)
+  reorderLevel   Int      @default(5)
+  unit           String   @default("pcs")
+  costPrice      Decimal? @db.Decimal(10, 2)
+  imageUrl       String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  products           ProductComponent[]
+  inventoryMovements InventoryMovement[]
+  orderItemUsages    OrderItemComponent[]
+
+  @@index([stockQuantity])
+}
+
+model ProductComponent {
+  id               String @id @default(cuid())
+  productId        String
+  componentId      String
+  quantityRequired Int
+
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  component Component @relation(fields: [componentId], references: [id], onDelete: Restrict)
+
+  @@unique([productId, componentId])
+  @@index([componentId])
+}
+
+// ---------------------------------------------------------------------------
+// Cart
+// ---------------------------------------------------------------------------
+
+model Cart {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items CartItem[]
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  productId String
+  quantity  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cart    Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, productId])
+}
+
+// ---------------------------------------------------------------------------
+// Orders
+// ---------------------------------------------------------------------------
+
+model Order {
+  id            String        @id @default(cuid())
+  orderNumber   String        @unique
+  userId        String
+  status        OrderStatus   @default(PENDING)
+  customerName  String
+  email         String
+  phone         String
+  addressLine   String
+  city          String
+  province      String
+  postalCode    String?
+  notes         String?
+  subtotal      Decimal       @db.Decimal(10, 2)
+  shippingFee   Decimal       @db.Decimal(10, 2)
+  total         Decimal       @db.Decimal(10, 2)
+  paymentMethod PaymentMethod @default(CASH_ON_DELIVERY)
+  inventoryRestored Boolean   @default(false)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  user               User                @relation(fields: [userId], references: [id])
+  items              OrderItem[]
+  inventoryMovements InventoryMovement[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id          String   @id @default(cuid())
+  orderId     String
+  productId   String?
+  productName String
+  productSku  String
+  unitPrice   Decimal  @db.Decimal(10, 2)
+  quantity    Int
+  lineTotal   Decimal  @db.Decimal(10, 2)
+
+  order              Order                @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product            Product?             @relation(fields: [productId], references: [id], onDelete: SetNull)
+  consumedComponents OrderItemComponent[]
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model OrderItemComponent {
+  id            String @id @default(cuid())
+  orderItemId   String
+  componentId   String
+  componentName String
+  quantityUsed  Int
+
+  orderItem OrderItem  @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  component Component  @relation(fields: [componentId], references: [id], onDelete: Restrict)
+
+  @@index([orderItemId])
+  @@index([componentId])
+}
+
+model InventoryMovement {
+  id               String                @id @default(cuid())
+  componentId      String
+  type             InventoryMovementType
+  quantityChange   Int
+  previousQuantity Int
+  newQuantity      Int
+  orderId          String?
+  note             String?
+  performedByUserId String?
+  createdAt        DateTime              @default(now())
+
+  component   Component @relation(fields: [componentId], references: [id], onDelete: Cascade)
+  order       Order?    @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  performedBy User?     @relation("PerformedBy", fields: [performedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([componentId])
+  @@index([orderId])
+}
+
+// ---------------------------------------------------------------------------
+// Contact
+// ---------------------------------------------------------------------------
+
+model ContactMessage {
+  id        String                @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  status    ContactMessageStatus  @default(NEW)
+  createdAt DateTime              @default(now())
+  updatedAt DateTime              @updatedAt
+
+  @@index([status])
+}
