@@ -12,6 +12,7 @@ Customers browse and buy complete Arduino, ESP32, Raspberry Pi, and robotics pro
 
 - [Main differentiator: BOM-based inventory](#main-differentiator-bom-based-inventory)
 - [Feature list](#feature-list)
+- [Design system](#design-system)
 - [Technology stack](#technology-stack)
 - [Architecture](#architecture)
 - [Database & BOM explanation](#database--bom-explanation)
@@ -61,6 +62,17 @@ The component that produces that minimum is the kit's **bottleneck**. When an or
 - Inventory & Bottleneck screen: low-stock components, kits affected, and a kit-availability table with bottleneck detail
 - Order management: search/filter, full detail view, and status changes restricted to a valid state machine
 - Customer list and contact-message inbox
+
+## Design system
+
+ProtoNest Kits uses a dark, premium "engineering workspace" visual language: a near-black
+charcoal/navy base, elevated surface panels, an electric-blue accent, and green/amber/red
+reserved strictly for stock and order-status states. The entire theme is driven by CSS custom
+properties in `src/app/globals.css` (mapped into Tailwind via `@theme inline`), so components
+never hard-code colors — they use semantic classes like `bg-surface`, `text-muted`, `bg-accent`,
+`bg-success-bg`. Since real product photography isn't available, every product visual is a
+generated, category-themed dark composition (circuit-grid background, glowing icon medallion,
+category accent) rendered by `ProductMedia`/`ProductVisual` rather than a placeholder image box.
 
 ## Technology stack
 
@@ -317,10 +329,10 @@ These are the credentials created by `prisma/seed.ts` for local development (def
 ## Known limitations
 
 - Payment is Cash on Delivery only (per v1 scope).
-- Product images are generated placeholder SVGs, not real photography — the image system (consistent aspect ratio, `next/image`, an `images: string[]` field) is built so real Cloudinary-hosted photos can be swapped in without any layout changes.
+- Product photography isn't available yet, so product cards and gallery slots render a designed, category-themed dark visual (`ProductMedia`/`ProductVisual`, see `src/components/store/product-visual.tsx`) instead of a photo. The moment a product's `images` field is set to a real (non-`/images/...`) URL — e.g. a Cloudinary upload — that component automatically renders the real photo instead, with no layout changes required.
 - Cloudinary is wired into environment configuration but the admin panel currently accepts image **paths/URLs** rather than a live upload widget.
 - No automated CI pipeline is configured in this repository (tests/lint/build are run manually per the commands above).
 
 ## Future improvements
 
-Deferred deliberately per the project brief, to keep v1 small and complete rather than large and half-finished: wishlist, reviews/ratings, coupons, a project-finder quiz, product comparison, online card payment, social login, email notifications, PDF invoices, CSV export, multiple saved addresses, product variants, dark mode, subscriptions, AI recommendations, multi-vendor support, live chat.
+Deferred deliberately per the project brief, to keep v1 small and complete rather than large and half-finished: wishlist, reviews/ratings, coupons, a project-finder quiz, product comparison, online card payment, social login, email notifications, PDF invoices, CSV export, multiple saved addresses, product variants, subscriptions, AI recommendations, multi-vendor support, live chat.

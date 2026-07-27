@@ -1,41 +1,76 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7f7f4;
-  --surface: #ffffff;
-  --foreground: #1c2027;
-  --muted: #5b6270;
-  --border: #e4e3de;
-  --accent: #1e4fd8;
-  --accent-hover: #173fb0;
-  --accent-foreground: #ffffff;
-  --success: #157a4a;
-  --success-bg: #e7f5ec;
-  --warning: #b4650a;
-  --warning-bg: #fdf1e2;
-  --danger: #c02626;
-  --danger-bg: #fbe9e9;
-  --radius: 0.75rem;
+  --background: #090c11;
+  --background-elevated: #0d1117;
+  --surface: #12161f;
+  --surface-2: #1a2029;
+  --foreground: #eaeef5;
+  --muted: #98a1b3;
+  --muted-2: #6b7385;
+  --border: #232a38;
+  --border-strong: #303a4c;
+
+  --accent: #2f7de8;
+  --accent-hover: #4c95ff;
+  --accent-foreground: #f5f9ff;
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  --accent-soft-strong: color-mix(in srgb, var(--accent) 28%, var(--surface));
+
+  --cyan: #22d3ee;
+
+  --success: #34d399;
+  --success-bg: color-mix(in srgb, var(--success) 16%, var(--surface));
+  --warning: #f5a524;
+  --warning-bg: color-mix(in srgb, var(--warning) 16%, var(--surface));
+  --danger: #f87171;
+  --danger-bg: color-mix(in srgb, var(--danger) 16%, var(--surface));
+  --danger-solid: #dc2626;
+  --danger-solid-hover: #ef4444;
+
+  --radius: 0.875rem;
+  --radius-lg: 1.25rem;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -16px rgba(0, 0, 0, 0.55);
+  --shadow-glow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent),
+    0 0 24px -4px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-background-elevated: var(--background-elevated);
   --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
+  --color-muted-2: var(--muted-2);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-strong: var(--accent-soft-strong);
+  --color-cyan: var(--cyan);
+
   --color-success: var(--success);
   --color-success-bg: var(--success-bg);
   --color-warning: var(--warning);
   --color-warning-bg: var(--warning-bg);
   --color-danger: var(--danger);
   --color-danger-bg: var(--danger-bg);
+  --color-danger-solid: var(--danger-solid);
+  --color-danger-solid-hover: var(--danger-solid-hover);
+
   --radius-card: var(--radius);
+  --radius-card-lg: var(--radius-lg);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+html {
+  color-scheme: dark;
 }
 
 body {
@@ -48,7 +83,41 @@ body {
   color: var(--accent-foreground);
 }
 
+/* Faint dot-grid, used behind hero/panel sections for a technical, circuit-board feel. */
 .circuit-bg {
   background-image: radial-gradient(var(--border) 1px, transparent 1px);
   background-size: 22px 22px;
+}
+
+/* Directional glow used behind hero sections and empty states. */
+.glow-field {
+  background:
+    radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 45%),
+    radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--cyan) 14%, transparent), transparent 40%);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.admin-table tbody tr {
+  transition: background-color 120ms ease;
+}
+.admin-table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.035);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-2);
 }

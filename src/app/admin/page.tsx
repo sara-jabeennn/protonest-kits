@@ -28,7 +28,7 @@ export default async function AdminDashboardPage() {
         <p className="mt-1 text-muted">Live overview of ProtoNest Kits sales and inventory.</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 2xl:grid-cols-6">
         <StatCard label="Total revenue" value={formatPKR(stats.totalRevenue)} icon={DollarSign} />
         <StatCard label="Total orders" value={String(stats.totalOrders)} icon={ShoppingBag} />
         <StatCard label="Pending orders" value={String(stats.pendingOrders)} icon={Clock} tone={stats.pendingOrders > 0 ? "warning" : "neutral"} />
@@ -76,7 +76,7 @@ export default async function AdminDashboardPage() {
                 <li key={order.id}>
                   <Link
                     href={`/admin/orders/${order.id}`}
-                    className="flex items-center justify-between py-3 text-sm hover:bg-black/5"
+                    className="flex items-center justify-between py-3 text-sm hover:bg-white/8"
                   >
                     <div>
                       <p className="font-medium text-foreground">{order.orderNumber}</p>

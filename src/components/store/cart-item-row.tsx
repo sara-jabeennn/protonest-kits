@@ -1,19 +1,20 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Minus, Plus, X } from "lucide-react";
 import { formatPKR } from "@/lib/utils";
 import { removeCartItemAction, updateCartItemAction } from "@/features/cart/actions";
+import { ProductMedia } from "@/components/store/product-visual";
 
 export type CartItemRowData = {
   id: string;
   productId: string;
   productName: string;
   productSlug: string;
-  image: string;
+  images: string[];
+  categorySlug: string;
   price: number;
   quantity: number;
   buildableQuantity: number;
@@ -46,8 +47,16 @@ export function CartItemRow({ item }: { item: CartItemRowData }) {
 
   return (
     <div className="flex gap-4 border-b border-border py-5 last:border-0">
-      <Link href={`/products/${item.productSlug}`} className="relative h-24 w-24 shrink-0 overflow-hidden rounded-[var(--radius-card)] border border-border bg-background">
-        <Image src={item.image} alt={item.productName} fill className="object-cover" sizes="96px" />
+      <Link
+        href={`/products/${item.productSlug}`}
+        className="relative h-24 w-24 shrink-0 overflow-hidden rounded-[var(--radius-card)] border border-border"
+      >
+        <ProductMedia
+          images={item.images}
+          categorySlug={item.categorySlug}
+          alt={item.productName}
+          sizes="96px"
+        />
       </Link>
 
       <div className="flex flex-1 flex-col justify-between">
@@ -85,7 +94,7 @@ export function CartItemRow({ item }: { item: CartItemRowData }) {
             >
               <Minus className="h-3.5 w-3.5" />
             </button>
-            <span className="w-8 text-center text-sm font-medium">{item.quantity}</span>
+            <span className="w-8 text-center text-sm font-medium text-foreground">{item.quantity}</span>
             <button
               type="button"
               aria-label="Increase quantity"

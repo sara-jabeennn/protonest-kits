@@ -1,8 +1,9 @@
-import Image from "next/image";
 import { Container } from "@/components/ui/container";
 import { ButtonLink } from "@/components/ui/button";
 import { SectionHeading } from "@/components/store/section-heading";
 import { ProductCard } from "@/components/store/product-card";
+import { HeroBackground } from "@/components/store/hero-background";
+import { getCategoryTheme } from "@/components/store/category-theme";
 import {
   getBestSellingProducts,
   getCategories,
@@ -17,6 +18,7 @@ import {
   MousePointerClick,
   PackageCheck,
   PackageSearch,
+  ArrowRight,
 } from "lucide-react";
 
 const DIFFICULTY_SECTIONS = [
@@ -97,24 +99,24 @@ export default async function HomePage() {
   return (
     <>
       <section className="relative overflow-hidden border-b border-border">
-        <div className="absolute inset-0">
-          <Image src="/images/hero.svg" alt="" fill priority className="object-cover" />
-        </div>
-        <Container className="relative py-20 sm:py-28">
+        <HeroBackground />
+        <Container className="relative py-24 sm:py-32">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-widest text-accent">
+            <p className="inline-flex items-center gap-2 rounded-full border border-border-strong bg-surface/70 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-accent backdrop-blur">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--accent)]" />
               STEM project kits
             </p>
-            <h1 className="mt-3 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-              Build Beyond the Tutorial
+            <h1 className="text-balance mt-5 text-4xl font-bold tracking-tight text-foreground sm:text-6xl">
+              Build Beyond the <span className="text-accent">Tutorial</span>
             </h1>
-            <p className="mt-5 text-lg text-muted">
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
               Complete Arduino, ESP32, and Raspberry Pi project kits with real component-level
               inventory — every kit you order is verified buildable before it ships.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-9 flex flex-wrap gap-3">
               <ButtonLink href="/products" size="lg">
                 Shop all kits
+                <ArrowRight className="h-4 w-4" />
               </ButtonLink>
               <ButtonLink href="/about" size="lg" variant="outline">
                 How it works
@@ -124,7 +126,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <Container className="py-16 sm:py-20">
+      <Container className="py-16 sm:py-24">
         <SectionHeading
           eyebrow="Featured"
           title="Featured kits"
@@ -142,24 +144,35 @@ export default async function HomePage() {
         </div>
       </Container>
 
-      <section className="bg-surface py-16 sm:py-20">
+      <section className="border-y border-border bg-background-elevated py-16 sm:py-24">
         <Container>
           <SectionHeading eyebrow="Categories" title="Shop by category" />
           <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            {categories.map((category) => (
-              <a
-                key={category.id}
-                href={`/products?category=${category.slug}`}
-                className="group flex flex-col items-center gap-3 rounded-[var(--radius-card)] border border-border bg-background p-5 text-center transition-shadow hover:shadow-md"
-              >
-                <div className="relative h-16 w-16">
-                  <Image src={category.imageUrl ?? "/images/hero.svg"} alt="" fill className="object-contain" />
-                </div>
-                <span className="text-sm font-medium text-foreground group-hover:text-accent">
-                  {category.name}
-                </span>
-              </a>
-            ))}
+            {categories.map((category) => {
+              const theme = getCategoryTheme(category.slug);
+              const Icon = theme.Icon;
+              return (
+                <a
+                  key={category.id}
+                  href={`/products?category=${category.slug}`}
+                  className="group flex flex-col items-center gap-3 rounded-[var(--radius-card)] border border-border bg-surface p-5 text-center transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-[var(--shadow-glow)]"
+                >
+                  <div
+                    className="flex h-14 w-14 items-center justify-center rounded-full ring-1 ring-inset transition-transform duration-200 group-hover:scale-105"
+                    style={{
+                      color: theme.accent,
+                      background: theme.accentSoft,
+                      borderColor: theme.accent,
+                    }}
+                  >
+                    <Icon className="h-7 w-7" />
+                  </div>
+                  <span className="text-sm font-medium text-foreground group-hover:text-accent">
+                    {category.name}
+                  </span>
+                </a>
+              );
+            })}
           </div>
         </Container>
       </section>
@@ -168,7 +181,7 @@ export default async function HomePage() {
         const items = difficultyData[section.key];
         if (items.length === 0) return null;
         return (
-          <Container key={section.key} className="py-16 sm:py-20">
+          <Container key={section.key} className="py-16 sm:py-24">
             <SectionHeading title={section.title} description={section.description} />
             <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((product) => (
@@ -179,42 +192,46 @@ export default async function HomePage() {
         );
       })}
 
-      <section className="bg-surface py-16 sm:py-20">
+      <section className="border-y border-border bg-background-elevated py-16 sm:py-24">
         <Container>
           <SectionHeading eyebrow="Process" title="How it works" />
           <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {HOW_IT_WORKS.map((step, i) => (
-              <div key={step.title} className="flex flex-col gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent/10 text-accent">
-                  <step.icon className="h-6 w-6" />
+              <div key={step.title} className="relative flex flex-col gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent ring-1 ring-inset ring-accent/25">
+                  <step.icon className="h-5 w-5" />
                 </div>
-                <h3 className="font-semibold text-foreground">
-                  {i + 1}. {step.title}
-                </h3>
-                <p className="text-sm text-muted">{step.description}</p>
+                <span className="absolute right-0 top-0 font-mono text-3xl font-bold text-white/5">
+                  0{i + 1}
+                </span>
+                <h3 className="font-semibold text-foreground">{step.title}</h3>
+                <p className="text-sm leading-relaxed text-muted">{step.description}</p>
               </div>
             ))}
           </div>
         </Container>
       </section>
 
-      <Container className="py-16 sm:py-20">
+      <Container className="py-16 sm:py-24">
         <SectionHeading eyebrow="Why ProtoNest" title="Built for real learning" />
         <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-3">
           {BENEFITS.map((benefit) => (
-            <div key={benefit.title} className="flex flex-col gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent/10 text-accent">
-                <benefit.icon className="h-6 w-6" />
+            <div
+              key={benefit.title}
+              className="flex flex-col gap-3 rounded-[var(--radius-card-lg)] border border-border bg-surface p-6"
+            >
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent ring-1 ring-inset ring-accent/25">
+                <benefit.icon className="h-5 w-5" />
               </div>
               <h3 className="font-semibold text-foreground">{benefit.title}</h3>
-              <p className="text-sm text-muted">{benefit.description}</p>
+              <p className="text-sm leading-relaxed text-muted">{benefit.description}</p>
             </div>
           ))}
         </div>
       </Container>
 
       {bestSellers.length > 0 && (
-        <section className="bg-surface py-16 sm:py-20">
+        <section className="border-y border-border bg-background-elevated py-16 sm:py-24">
           <Container>
             <SectionHeading eyebrow="Popular" title="Best-selling kits" />
             <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -226,16 +243,24 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section className="border-t border-border">
-        <Container className="flex flex-col items-center gap-4 py-16 text-center sm:py-20">
-          <h2 className="text-2xl font-bold text-foreground sm:text-3xl">
+      <section className="relative overflow-hidden">
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(60% 100% at 50% 100%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%)",
+          }}
+        />
+        <Container className="relative flex flex-col items-center gap-4 py-20 text-center sm:py-28">
+          <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             Ready to build your next project?
           </h2>
           <p className="max-w-xl text-muted">
             Browse the full catalogue and find a kit that matches your skill level and interests.
           </p>
-          <ButtonLink href="/products" size="lg">
+          <ButtonLink href="/products" size="lg" className="mt-2">
             Shop all kits
+            <ArrowRight className="h-4 w-4" />
           </ButtonLink>
         </Container>
       </section>

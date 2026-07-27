@@ -30,7 +30,7 @@ export default async function AdminProductsPage() {
 
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-sm admin-table">
             <thead className="border-b border-border bg-background text-left text-xs uppercase tracking-wide text-muted">
               <tr>
                 <th className="px-5 py-3">Product</th>

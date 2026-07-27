@@ -23,7 +23,7 @@ export function Pagination({
         aria-disabled={page === 1}
         className={cn(
           "flex h-9 items-center rounded-[var(--radius-card)] border border-border px-3 text-sm",
-          page === 1 ? "pointer-events-none opacity-40" : "hover:bg-black/5"
+          page === 1 ? "pointer-events-none opacity-40" : "hover:bg-white/8"
         )}
       >
         Previous
@@ -36,7 +36,7 @@ export function Pagination({
             href={buildHref(p)}
             className={cn(
               "flex h-9 min-w-9 items-center justify-center rounded-[var(--radius-card)] px-3 text-sm",
-              p === page ? "bg-accent text-accent-foreground" : "hover:bg-black/5"
+              p === page ? "bg-accent text-accent-foreground" : "hover:bg-white/8"
             )}
           >
             {p}
@@ -49,7 +49,7 @@ export function Pagination({
         aria-disabled={page === totalPages}
         className={cn(
           "flex h-9 items-center rounded-[var(--radius-card)] border border-border px-3 text-sm",
-          page === totalPages ? "pointer-events-none opacity-40" : "hover:bg-black/5"
+          page === totalPages ? "pointer-events-none opacity-40" : "hover:bg-white/8"
         )}
       >
         Next

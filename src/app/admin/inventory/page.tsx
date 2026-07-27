@@ -49,7 +49,7 @@ export default async function AdminInventoryPage() {
         <CardContent>
           <CardTitle>Low-stock components</CardTitle>
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm admin-table">
               <thead className="border-b border-border text-left text-xs uppercase tracking-wide text-muted">
                 <tr>
                   <th className="py-2 pr-4">Component</th>
@@ -96,7 +96,7 @@ export default async function AdminInventoryPage() {
         <CardContent>
           <CardTitle>Kit availability</CardTitle>
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm admin-table">
               <thead className="border-b border-border text-left text-xs uppercase tracking-wide text-muted">
                 <tr>
                   <th className="py-2 pr-4">Kit</th>

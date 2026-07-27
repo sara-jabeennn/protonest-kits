@@ -24,7 +24,11 @@ export default async function EditProductPage({ params }: Props) {
       include: { components: true },
     }),
     prisma.category.findMany({ orderBy: { name: "asc" } }),
-    prisma.component.findMany({ where: { isActive: true }, orderBy: { name: "asc" } }),
+    prisma.component.findMany({
+      where: { isActive: true },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true, unit: true },
+    }),
     getProductBuildableQuantity(id),
   ]);
 
@@ -53,6 +57,9 @@ export default async function EditProductPage({ params }: Props) {
             components={components}
             product={{
               ...product,
+              price: product.price.toString(),
+              compareAtPrice: product.compareAtPrice?.toString() ?? null,
+              estimatedBuildHours: product.estimatedBuildHours.toString(),
               components: product.components.map((c) => ({
                 componentId: c.componentId,
                 quantityRequired: c.quantityRequired,

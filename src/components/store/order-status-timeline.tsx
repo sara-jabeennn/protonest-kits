@@ -27,7 +27,9 @@ export function OrderStatusTimeline({ status }: { status: OrderStatus }) {
               <div
                 className={cn(
                   "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-xs font-semibold",
-                  done ? "border-accent bg-accent text-accent-foreground" : "border-border text-muted"
+                  done
+                    ? "border-accent bg-accent text-accent-foreground shadow-[0_0_12px_-2px_var(--accent)]"
+                    : "border-border text-muted"
                 )}
               >
                 {done ? <Check className="h-4 w-4" /> : i + 1}

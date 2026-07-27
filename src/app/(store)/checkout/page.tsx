@@ -27,9 +27,12 @@ export default async function CheckoutPage() {
 
   return (
     <Container className="py-10 sm:py-14">
-      <h1 className="text-3xl font-bold text-foreground">Checkout</h1>
+      <div className="mb-8 border-b border-border pb-8">
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">Checkout</h1>
+        <p className="mt-2 text-muted">Review your details and confirm your Cash on Delivery order.</p>
+      </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_360px]">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_360px]">
         <Card>
           <CardContent>
             <CheckoutForm
@@ -40,7 +43,7 @@ export default async function CheckoutPage() {
           </CardContent>
         </Card>
 
-        <Card className="h-fit">
+        <Card className="h-fit lg:sticky lg:top-24">
           <CardContent className="flex flex-col gap-4">
             <h2 className="text-lg font-semibold text-foreground">Order Summary</h2>
             <ul className="flex flex-col gap-3">

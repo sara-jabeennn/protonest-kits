@@ -47,7 +47,7 @@ export default async function AccountOverviewPage() {
                 <li key={order.id}>
                   <Link
                     href={`/account/orders/${order.orderNumber}`}
-                    className="flex items-center justify-between py-3 text-sm hover:bg-black/5"
+                    className="flex items-center justify-between py-3 text-sm hover:bg-white/8"
                   >
                     <div>
                       <p className="font-medium text-foreground">{order.orderNumber}</p>

@@ -9,7 +9,11 @@ export const metadata: Metadata = { title: "New Product" };
 export default async function NewProductPage() {
   const [categories, components] = await Promise.all([
     prisma.category.findMany({ orderBy: { name: "asc" } }),
-    prisma.component.findMany({ where: { isActive: true }, orderBy: { name: "asc" } }),
+    prisma.component.findMany({
+      where: { isActive: true },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true, unit: true },
+    }),
   ]);
 
   return (

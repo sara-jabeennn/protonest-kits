@@ -14,7 +14,7 @@ export async function getCartWithDetails(userId: string) {
     where: { userId },
     include: {
       items: {
-        include: { product: true },
+        include: { product: { include: { category: true } } },
         orderBy: { createdAt: "asc" },
       },
     },

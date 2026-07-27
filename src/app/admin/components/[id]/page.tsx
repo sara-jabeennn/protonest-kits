@@ -53,7 +53,11 @@ export default async function AdminComponentDetailPage({ params }: Props) {
           <CardContent>
             <CardTitle>Edit component</CardTitle>
             <div className="mt-4">
-              <ComponentForm action={updateComponentAction} component={component} submitLabel="Update component" />
+              <ComponentForm
+                action={updateComponentAction}
+                component={{ ...component, costPrice: component.costPrice?.toString() ?? null }}
+                submitLabel="Update component"
+              />
             </div>
           </CardContent>
         </Card>
@@ -91,7 +95,7 @@ export default async function AdminComponentDetailPage({ params }: Props) {
         <CardContent>
           <CardTitle>Inventory history</CardTitle>
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm admin-table">
               <thead className="border-b border-border text-left text-xs uppercase tracking-wide text-muted">
                 <tr>
                   <th className="py-2 pr-4">Date</th>

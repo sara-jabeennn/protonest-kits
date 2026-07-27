@@ -34,9 +34,14 @@ export default async function CartPage() {
 
   return (
     <Container className="py-10 sm:py-14">
-      <h1 className="text-3xl font-bold text-foreground">Your Cart</h1>
+      <div className="mb-8 border-b border-border pb-8">
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">Your Cart</h1>
+        <p className="mt-2 text-muted">
+          {cart.items.length} item{cart.items.length === 1 ? "" : "s"} ready for checkout
+        </p>
+      </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_360px]">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_360px]">
         <Card>
           <CardContent className="divide-y divide-border p-0 px-5">
             {cart.items.map((item) => (
@@ -47,7 +52,8 @@ export default async function CartPage() {
                   productId: item.productId,
                   productName: item.product.name,
                   productSlug: item.product.slug,
-                  image: item.product.images[0],
+                  images: item.product.images,
+                  categorySlug: item.product.category.slug,
                   price: item.product.price.toNumber(),
                   quantity: item.quantity,
                   buildableQuantity: item.buildableQuantity,
@@ -58,7 +64,7 @@ export default async function CartPage() {
           </CardContent>
         </Card>
 
-        <Card className="h-fit">
+        <Card className="h-fit lg:sticky lg:top-24">
           <CardContent className="flex flex-col gap-4">
             <h2 className="text-lg font-semibold text-foreground">Order Summary</h2>
             <div className="flex justify-between text-sm">

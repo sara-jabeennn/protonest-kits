@@ -4,12 +4,12 @@ import type { OrderStatus } from "@prisma/client";
 const ORDER = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"] as const;
 
 const BAR_COLOR: Record<OrderStatus, string> = {
-  PENDING: "#b4650a",
-  CONFIRMED: "#1e4fd8",
-  PROCESSING: "#1e4fd8",
-  SHIPPED: "#1e4fd8",
-  DELIVERED: "#157a4a",
-  CANCELLED: "#c02626",
+  PENDING: "#f5a524",
+  CONFIRMED: "#2f7de8",
+  PROCESSING: "#4c95ff",
+  SHIPPED: "#22d3ee",
+  DELIVERED: "#34d399",
+  CANCELLED: "#f87171",
 };
 
 export function OrdersByStatus({ data }: { data: { status: OrderStatus; count: number }[] }) {
@@ -25,7 +25,7 @@ export function OrdersByStatus({ data }: { data: { status: OrderStatus; count: n
             <div className="w-32 shrink-0">
               <OrderStatusBadge status={status} />
             </div>
-            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-black/5">
+            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/8">
               <div
                 className="h-full rounded-full"
                 style={{ width: `${(count / max) * 100}%`, backgroundColor: BAR_COLOR[status] }}

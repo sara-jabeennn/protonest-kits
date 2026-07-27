@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
+import { Banknote } from "lucide-react";
 import { checkoutAction, type CheckoutActionState } from "@/features/checkout/actions";
 import { Label, Input, Textarea, FieldError, FormError } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
@@ -79,9 +80,12 @@ export function CheckoutForm({
         <Textarea id="notes" name="notes" placeholder="Delivery instructions, landmark, etc." />
       </div>
 
-      <div className="rounded-[var(--radius-card)] border border-border bg-background p-4 text-sm">
-        <p className="font-medium text-foreground">Payment method</p>
-        <p className="mt-1 text-muted">Cash on Delivery — pay when your kit arrives.</p>
+      <div className="flex items-start gap-3 rounded-[var(--radius-card)] border border-accent/25 bg-accent-soft p-4 text-sm">
+        <Banknote className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
+        <div>
+          <p className="font-medium text-foreground">Payment method</p>
+          <p className="mt-1 text-muted">Cash on Delivery — pay when your kit arrives.</p>
+        </div>
       </div>
 
       <label className="flex items-start gap-2 text-sm text-foreground">

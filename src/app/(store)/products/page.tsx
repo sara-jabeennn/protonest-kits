@@ -66,8 +66,11 @@ export default async function ProductsPage({
 
   return (
     <Container className="py-10 sm:py-14">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-foreground">Shop All Kits</h1>
+      <div className="mb-10 border-b border-border pb-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Catalogue</p>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          Shop All Kits
+        </h1>
         <p className="mt-2 text-muted">
           {query.q ? (
             <>
@@ -79,7 +82,7 @@ export default async function ProductsPage({
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[240px_1fr]">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[280px_1fr]">
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <ProductFilters
             categories={categories.map((c) => ({ slug: c.slug, name: c.name }))}
