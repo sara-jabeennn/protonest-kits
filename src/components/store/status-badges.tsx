@@ -3,8 +3,18 @@ import { DIFFICULTY_LABELS, ORDER_STATUS_LABELS } from "@/lib/utils";
 import type { OrderStatus } from "@prisma/client";
 
 export function DifficultyBadge({ difficulty }: { difficulty: string }) {
-  const tone = difficulty === "BEGINNER" ? "success" : difficulty === "INTERMEDIATE" ? "warning" : "accent";
-  return <Badge tone={tone}>{DIFFICULTY_LABELS[difficulty] ?? difficulty}</Badge>;
+  return <Badge tone="neutral">{DIFFICULTY_LABELS[difficulty] ?? difficulty}</Badge>;
+}
+
+/** A borderless variant for use on the ivory image canvas of a product card. */
+export function DifficultyChip({ difficulty, className }: { difficulty: string; className?: string }) {
+  return (
+    <span
+      className={`inline-flex items-center rounded-full border border-border-light-strong bg-image-canvas/90 px-2.5 py-1 text-[11px] font-medium uppercase tracking-wide text-dark-text-on-light backdrop-blur-sm ${className ?? ""}`}
+    >
+      {DIFFICULTY_LABELS[difficulty] ?? difficulty}
+    </span>
+  );
 }
 
 export function StockBadge({ buildableQuantity }: { buildableQuantity: number }) {

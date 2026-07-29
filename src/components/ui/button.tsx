@@ -6,11 +6,10 @@ const base =
   "inline-flex items-center justify-center gap-2 rounded-[var(--radius-card)] font-medium transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 const variants = {
-  primary:
-    "bg-accent text-accent-foreground shadow-[0_1px_0_0_rgba(255,255,255,0.12)_inset,0_8px_20px_-10px_var(--accent)] hover:bg-accent-hover hover:shadow-[0_1px_0_0_rgba(255,255,255,0.16)_inset,0_10px_28px_-8px_var(--accent)]",
+  primary: "bg-accent text-accent-foreground hover:bg-accent-hover",
   secondary: "bg-foreground text-background hover:opacity-90",
   outline:
-    "border border-border bg-surface text-foreground hover:border-border-strong hover:bg-surface-2",
+    "border border-border bg-transparent text-foreground hover:border-border-strong hover:bg-surface",
   ghost: "text-foreground hover:bg-white/8",
   danger: "bg-danger-solid text-white hover:bg-danger-solid-hover",
 };

@@ -2,57 +2,47 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { ProductMedia } from "@/components/store/product-visual";
+import { ProductImage } from "@/components/store/product-image";
+import { resolveProductImages } from "@/lib/product-images";
 
 export function ProductGallery({
   images,
   alt,
-  categorySlug,
-  componentCount,
+  slug,
 }: {
   images: string[];
   alt: string;
-  categorySlug: string;
-  componentCount?: number;
+  slug: string;
 }) {
   const [active, setActive] = useState(0);
+  const resolved = resolveProductImages(slug, images);
 
   return (
     <div className="flex flex-col gap-3">
       <div className="relative aspect-4/3 w-full overflow-hidden rounded-[var(--radius-card-lg)] border border-border">
-        <ProductMedia
+        <ProductImage
           images={images}
-          categorySlug={categorySlug}
+          slug={slug}
           alt={alt}
-          variant={active === 1 ? "bom" : "hero"}
           imageIndex={active}
-          componentCount={componentCount}
           priority
-          sizes="(min-width: 1024px) 50vw, 100vw"
+          sizes="(min-width: 1024px) 60vw, 100vw"
         />
       </div>
-      {images.length > 1 && (
+      {resolved.length > 1 && (
         <div className="flex gap-3">
-          {images.map((img, i) => (
+          {resolved.map((img, i) => (
             <button
               key={img + i}
               type="button"
               onClick={() => setActive(i)}
               className={cn(
-                "relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 transition-colors",
+                "relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 bg-image-canvas transition-colors",
                 active === i ? "border-accent" : "border-border hover:border-border-strong"
               )}
               aria-label={`View image ${i + 1}`}
             >
-              <ProductMedia
-                images={images}
-                categorySlug={categorySlug}
-                alt=""
-                variant={i === 1 ? "bom" : "thumb"}
-                imageIndex={i}
-                componentCount={componentCount}
-                sizes="64px"
-              />
+              <ProductImage images={images} slug={slug} alt="" imageIndex={i} sizes="64px" />
             </button>
           ))}
         </div>

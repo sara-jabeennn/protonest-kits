@@ -2,6 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { categories, components, products } from "./seed-data";
 import { createOrderFromCart, updateOrderStatus } from "../src/services/order.service";
+import { CURATED_PRODUCT_IMAGES } from "../src/lib/product-images";
 
 const prisma = new PrismaClient();
 
@@ -60,7 +61,7 @@ async function main() {
         technologies: product.technologies,
         learningOutcomes: product.learningOutcomes,
         specifications: product.specifications,
-        images: [`/images/products/${product.slug}-1.svg`, `/images/products/${product.slug}-2.svg`],
+        images: CURATED_PRODUCT_IMAGES[product.slug] ? [CURATED_PRODUCT_IMAGES[product.slug]] : [],
         isFeatured: product.isFeatured,
         isActive: true,
       },
@@ -78,7 +79,7 @@ async function main() {
         technologies: product.technologies,
         learningOutcomes: product.learningOutcomes,
         specifications: product.specifications,
-        images: [`/images/products/${product.slug}-1.svg`, `/images/products/${product.slug}-2.svg`],
+        images: CURATED_PRODUCT_IMAGES[product.slug] ? [CURATED_PRODUCT_IMAGES[product.slug]] : [],
         isFeatured: product.isFeatured,
         isActive: true,
       },

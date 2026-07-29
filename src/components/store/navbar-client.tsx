@@ -66,7 +66,7 @@ export function NavbarClient({ links, user, cartCount }: Props) {
         >
           <ShoppingCart className="h-5 w-5" />
           {cartCount > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs font-semibold text-accent-foreground shadow-[0_0_10px_var(--accent)]">
+            <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs font-semibold text-accent-foreground ring-2 ring-background-elevated">
               {cartCount}
             </span>
           )}

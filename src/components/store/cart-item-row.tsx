@@ -6,7 +6,7 @@ import { useTransition } from "react";
 import { Minus, Plus, X } from "lucide-react";
 import { formatPKR } from "@/lib/utils";
 import { removeCartItemAction, updateCartItemAction } from "@/features/cart/actions";
-import { ProductMedia } from "@/components/store/product-visual";
+import { ProductImage } from "@/components/store/product-image";
 
 export type CartItemRowData = {
   id: string;
@@ -14,7 +14,6 @@ export type CartItemRowData = {
   productName: string;
   productSlug: string;
   images: string[];
-  categorySlug: string;
   price: number;
   quantity: number;
   buildableQuantity: number;
@@ -46,17 +45,12 @@ export function CartItemRow({ item }: { item: CartItemRowData }) {
   }
 
   return (
-    <div className="flex gap-4 border-b border-border py-5 last:border-0">
+    <div className="flex gap-5 border-b border-border py-6 last:border-0">
       <Link
         href={`/products/${item.productSlug}`}
-        className="relative h-24 w-24 shrink-0 overflow-hidden rounded-[var(--radius-card)] border border-border"
+        className="relative h-28 w-28 shrink-0 overflow-hidden rounded-[var(--radius-card)] border border-border sm:h-32 sm:w-32"
       >
-        <ProductMedia
-          images={item.images}
-          categorySlug={item.categorySlug}
-          alt={item.productName}
-          sizes="96px"
-        />
+        <ProductImage images={item.images} slug={item.productSlug} alt={item.productName} sizes="128px" />
       </Link>
 
       <div className="flex flex-1 flex-col justify-between">
@@ -76,7 +70,7 @@ export function CartItemRow({ item }: { item: CartItemRowData }) {
             type="button"
             onClick={remove}
             aria-label="Remove item"
-            className="text-muted hover:text-danger"
+            className="text-muted transition-colors hover:text-danger"
             disabled={isPending}
           >
             <X className="h-5 w-5" />
@@ -88,17 +82,17 @@ export function CartItemRow({ item }: { item: CartItemRowData }) {
             <button
               type="button"
               aria-label="Decrease quantity"
-              className="flex h-9 w-9 items-center justify-center text-muted hover:text-foreground disabled:opacity-40"
+              className="flex h-10 w-10 items-center justify-center text-muted transition-colors hover:text-foreground disabled:opacity-40"
               onClick={() => changeQuantity(item.quantity - 1)}
               disabled={isPending || item.quantity <= 1}
             >
               <Minus className="h-3.5 w-3.5" />
             </button>
-            <span className="w-8 text-center text-sm font-medium text-foreground">{item.quantity}</span>
+            <span className="w-8 text-center text-sm font-semibold text-foreground">{item.quantity}</span>
             <button
               type="button"
               aria-label="Increase quantity"
-              className="flex h-9 w-9 items-center justify-center text-muted hover:text-foreground disabled:opacity-40"
+              className="flex h-10 w-10 items-center justify-center text-muted transition-colors hover:text-foreground disabled:opacity-40"
               onClick={() => changeQuantity(item.quantity + 1)}
               disabled={isPending || item.quantity >= item.buildableQuantity}
             >

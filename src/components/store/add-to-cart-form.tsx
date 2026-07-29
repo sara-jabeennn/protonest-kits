@@ -33,22 +33,22 @@ export function AddToCartForm({
       <input type="hidden" name="productId" value={productId} />
       <input type="hidden" name="quantity" value={quantity} />
 
-      <div className="flex items-center gap-4">
-        <div className="flex items-center rounded-[var(--radius-card)] border border-border">
+      <div className="flex items-center gap-3">
+        <div className="flex items-center rounded-[var(--radius-card)] border border-border bg-surface">
           <button
             type="button"
             aria-label="Decrease quantity"
-            className="flex h-11 w-11 items-center justify-center text-muted hover:text-foreground disabled:opacity-40"
+            className="flex h-12 w-11 items-center justify-center text-muted transition-colors hover:text-foreground disabled:opacity-30"
             disabled={outOfStock || quantity <= 1}
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
           >
             <Minus className="h-4 w-4" />
           </button>
-          <span className="w-10 text-center text-sm font-medium">{quantity}</span>
+          <span className="w-8 text-center text-sm font-semibold text-foreground">{quantity}</span>
           <button
             type="button"
             aria-label="Increase quantity"
-            className="flex h-11 w-11 items-center justify-center text-muted hover:text-foreground disabled:opacity-40"
+            className="flex h-12 w-11 items-center justify-center text-muted transition-colors hover:text-foreground disabled:opacity-30"
             disabled={outOfStock || quantity >= buildableQuantity}
             onClick={() => setQuantity((q) => Math.min(buildableQuantity, q + 1))}
           >

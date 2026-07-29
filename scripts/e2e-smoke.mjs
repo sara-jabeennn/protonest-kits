@@ -33,7 +33,7 @@ async function main() {
 
   console.log("1) Home page loads");
   await page.goto(BASE_URL, { waitUntil: "networkidle" });
-  await page.getByRole("heading", { name: /Build Beyond the Tutorial/i }).waitFor();
+  await page.getByRole("heading", { name: /Build the thing/i }).waitFor();
   await shot(page, "home");
 
   console.log("2) Register a new customer");

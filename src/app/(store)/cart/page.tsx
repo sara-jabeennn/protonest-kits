@@ -53,7 +53,6 @@ export default async function CartPage() {
                   productName: item.product.name,
                   productSlug: item.product.slug,
                   images: item.product.images,
-                  categorySlug: item.product.category.slug,
                   price: item.product.price.toNumber(),
                   quantity: item.quantity,
                   buildableQuantity: item.buildableQuantity,

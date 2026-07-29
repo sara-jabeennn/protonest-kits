@@ -43,6 +43,7 @@ next-env.d.ts
 
 # ad-hoc E2E screenshots (docs/screenshots/ holds the curated copies that ARE committed)
 scripts/.e2e-screenshots/
+scripts/.qa/
 
 # local harness state, unrelated to the app
 .claude/

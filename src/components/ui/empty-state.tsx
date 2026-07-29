@@ -17,7 +17,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "glow-field flex flex-col items-center justify-center rounded-[var(--radius-card-lg)] border border-dashed border-border-strong bg-surface px-6 py-16 text-center",
+        "flex flex-col items-center justify-center rounded-[var(--radius-card-lg)] border border-dashed border-border-strong bg-surface px-6 py-16 text-center",
         className
       )}
     >

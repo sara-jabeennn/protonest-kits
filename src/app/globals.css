@@ -1,39 +1,48 @@
 @import "tailwindcss";
 
 :root {
-  --background: #090c11;
-  --background-elevated: #0d1117;
-  --surface: #12161f;
-  --surface-2: #1a2029;
-  --foreground: #eaeef5;
-  --muted: #98a1b3;
-  --muted-2: #6b7385;
-  --border: #232a38;
-  --border-strong: #303a4c;
+  /* Base surfaces */
+  --background: #0b0b0c;
+  --background-elevated: #141416;
+  --surface: #171719;
+  --surface-2: #202023;
 
-  --accent: #2f7de8;
-  --accent-hover: #4c95ff;
-  --accent-foreground: #f5f9ff;
-  --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--surface));
-  --accent-soft-strong: color-mix(in srgb, var(--accent) 28%, var(--surface));
+  /* Ivory canvas — used behind every product photograph */
+  --image-canvas: #f3f0e8;
 
-  --cyan: #22d3ee;
+  /* Text */
+  --foreground: #f7f4ed;
+  --muted: #a6a29a;
+  --muted-2: #726e68;
+  --dark-text-on-light: #151515;
 
-  --success: #34d399;
+  /* Borders */
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --border-light: rgba(15, 15, 15, 0.12);
+  --border-light-strong: rgba(15, 15, 15, 0.22);
+
+  /* Safety-orange accent — the one interactive colour in the system */
+  --accent: #ff5a36;
+  --accent-hover: #ff704f;
+  --accent-foreground: #151515;
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  --accent-soft-strong: color-mix(in srgb, var(--accent) 26%, var(--surface));
+
+  /* Semantic states — used sparingly, never as decoration */
+  --success: #3fb27f;
   --success-bg: color-mix(in srgb, var(--success) 16%, var(--surface));
-  --warning: #f5a524;
+  --warning: #e2a63b;
   --warning-bg: color-mix(in srgb, var(--warning) 16%, var(--surface));
-  --danger: #f87171;
+  --danger: #e5484d;
   --danger-bg: color-mix(in srgb, var(--danger) 16%, var(--surface));
-  --danger-solid: #dc2626;
-  --danger-solid-hover: #ef4444;
+  --danger-solid: #b3261e;
+  --danger-solid-hover: #c9362d;
 
-  --radius: 0.875rem;
-  --radius-lg: 1.25rem;
+  --radius: 0.625rem;
+  --radius-lg: 0.875rem;
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -16px rgba(0, 0, 0, 0.55);
-  --shadow-glow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent),
-    0 0 24px -4px color-mix(in srgb, var(--accent) 55%, transparent);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px -18px rgba(0, 0, 0, 0.6);
 }
 
 @theme inline {
@@ -41,18 +50,23 @@
   --color-background-elevated: var(--background-elevated);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-image-canvas: var(--image-canvas);
+
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-muted-2: var(--muted-2);
+  --color-dark-text-on-light: var(--dark-text-on-light);
+
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
+  --color-border-light: var(--border-light);
+  --color-border-light-strong: var(--border-light-strong);
 
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-soft: var(--accent-soft);
   --color-accent-soft-strong: var(--accent-soft-strong);
-  --color-cyan: var(--cyan);
 
   --color-success: var(--success);
   --color-success-bg: var(--success-bg);
@@ -65,17 +79,20 @@
 
   --radius-card: var(--radius);
   --radius-card-lg: var(--radius-lg);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-instrument-serif);
 }
 
 html {
   color-scheme: dark;
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  font-family: var(--font-inter), system-ui, sans-serif;
 }
 
 ::selection {
@@ -83,28 +100,14 @@ body {
   color: var(--accent-foreground);
 }
 
-/* Faint dot-grid, used behind hero/panel sections for a technical, circuit-board feel. */
-.circuit-bg {
-  background-image: radial-gradient(var(--border) 1px, transparent 1px);
-  background-size: 22px 22px;
-}
-
-/* Directional glow used behind hero sections and empty states. */
-.glow-field {
-  background:
-    radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 45%),
-    radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--cyan) 14%, transparent), transparent 40%);
+.font-display {
+  font-family: var(--font-instrument-serif), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
 .text-balance {
   text-wrap: balance;
-}
-
-.admin-table tbody tr {
-  transition: background-color 120ms ease;
-}
-.admin-table tbody tr:hover {
-  background-color: rgba(255, 255, 255, 0.035);
 }
 
 ::-webkit-scrollbar {
@@ -120,4 +123,52 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--muted-2);
+}
+
+.admin-table tbody tr {
+  transition: background-color 120ms ease;
+}
+.admin-table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.035);
+}
+
+/* Body scroll lock while a filter drawer / mobile menu is open */
+.scroll-locked {
+  overflow: hidden;
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.marquee-mask {
+  mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+}
+
+.marquee-track {
+  animation: marquee 32s linear infinite;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
