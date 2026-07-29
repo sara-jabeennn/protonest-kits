@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: protonest-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: protonest
+      POSTGRES_PASSWORD: protonest_dev
+      POSTGRES_DB: protonest_kits
+    ports:
+      - "5433:5432"
+    volumes:
+      - protonest_pgdata:/var/lib/postgresql/data
+
+volumes:
+  protonest_pgdata:
