@@ -12,7 +12,12 @@ export function proxy(request: NextRequest) {
   const hasSessionCookie = Boolean(request.cookies.get(SESSION_COOKIE_NAME)?.value);
   const { pathname } = request.nextUrl;
 
-  const isProtectedPath = pathname.startsWith("/account") || pathname.startsWith("/admin");
+  const isProtectedPath =
+    pathname.startsWith("/account") ||
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/cart") ||
+    pathname.startsWith("/checkout") ||
+    pathname.startsWith("/order-success");
 
   if (isProtectedPath && !hasSessionCookie) {
     const loginUrl = new URL("/login", request.url);
@@ -24,5 +29,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/account/:path*", "/admin/:path*"],
+  matcher: ["/account/:path*", "/admin/:path*", "/cart/:path*", "/checkout/:path*", "/order-success/:path*"],
 };

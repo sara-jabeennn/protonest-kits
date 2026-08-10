@@ -111,7 +111,7 @@ export default async function ProductDetailPage({ params }: Props) {
         </div>
 
         {/* Sticky buy box */}
-        <aside className="h-fit lg:sticky lg:top-24">
+        <Reveal as="aside" className="h-fit lg:sticky lg:top-24" y={12} amount={0}>
           <span className="text-xs font-medium uppercase tracking-[0.14em] text-muted-2">
             {product.category.name}
           </span>
@@ -174,7 +174,7 @@ export default async function ProductDetailPage({ params }: Props) {
               </div>
             </div>
           )}
-        </aside>
+        </Reveal>
       </div>
 
       {relatedProducts.length > 0 && (

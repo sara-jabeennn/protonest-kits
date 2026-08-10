@@ -8,6 +8,7 @@ export const PAGE_SIZE = 9;
 
 const activeProductInclude = {
   category: true,
+  _count: { select: { components: true } },
 } satisfies Prisma.ProductInclude;
 
 export async function listProducts(query: ProductListQuery) {
@@ -181,6 +182,16 @@ export async function getBestSellingProducts(limit = 4) {
     .map((id) => byId.get(id))
     .filter((p): p is NonNullable<typeof p> => Boolean(p))
     .map((p) => ({ ...p, buildableQuantity: buildableMap.get(p.id)?.buildableQuantity ?? 0 }));
+}
+
+/** Real counts for the homepage's shared-component-inventory section — never hard-coded. */
+export async function getCatalogueStats() {
+  const [componentCount, productCount, bomLineCount] = await Promise.all([
+    prisma.component.count({ where: { isActive: true } }),
+    prisma.product.count({ where: { isActive: true } }),
+    prisma.productComponent.count({ where: { product: { isActive: true } } }),
+  ]);
+  return { componentCount, productCount, bomLineCount };
 }
 
 export async function getProductsByDifficulty(difficulty: "BEGINNER" | "INTERMEDIATE" | "ADVANCED", limit = 3) {

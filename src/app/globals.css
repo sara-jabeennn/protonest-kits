@@ -144,6 +144,23 @@ body {
   display: none;
 }
 
+/* Faint engineering-grid dot pattern, used at low opacity behind hero/panel/product-visual
+   surfaces for a technical, circuit-board feel. Current tokens only — no decorative color. */
+.circuit-bg {
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Very subtle single-source ambient wash for the login/register cards — deliberately not a
+   glowing blob: low-opacity accent radial from the top edge only. */
+.glow-field {
+  background: radial-gradient(
+    120% 60% at 50% -10%,
+    color-mix(in srgb, var(--accent) 5%, transparent),
+    transparent 70%
+  );
+}
+
 .marquee-mask {
   mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
   -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);

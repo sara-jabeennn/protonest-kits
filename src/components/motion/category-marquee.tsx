@@ -1,14 +1,14 @@
-const ITEMS = ["ARDUINO", "ROBOTICS", "IOT", "AUTOMATION", "RASPBERRY PI"];
+const ITEMS = ["ARDUINO", "ROBOTICS", "IOT", "AUTOMATION", "SENSORS", "RASPBERRY PI"];
 
 function Track() {
   return (
     <div className="flex shrink-0 items-center" aria-hidden>
       {ITEMS.map((item) => (
         <span key={item} className="flex items-center">
-          <span className="px-6 text-sm font-medium tracking-[0.25em] text-muted sm:px-8 sm:text-base">
+          <span className="font-display px-6 text-2xl text-muted transition-colors duration-300 hover:text-foreground sm:px-8 sm:text-3xl">
             {item}
           </span>
-          <span className="h-1.5 w-1.5 rounded-full bg-border-strong" />
+          <span className="text-2xl font-light text-accent sm:text-3xl">/</span>
         </span>
       ))}
     </div>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { ProductImage } from "@/components/store/product-image";
 import { resolveProductImages } from "@/lib/product-images";
+import { MaskReveal } from "@/components/motion/mask-reveal";
 
 export function ProductGallery({
   images,
@@ -19,7 +20,12 @@ export function ProductGallery({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative aspect-4/3 w-full overflow-hidden rounded-[var(--radius-card-lg)] border border-border">
+      <MaskReveal
+        direction="up"
+        once
+        trigger="mount"
+        className="aspect-4/3 w-full rounded-[var(--radius-card-lg)] border border-border"
+      >
         <ProductImage
           images={images}
           slug={slug}
@@ -28,7 +34,7 @@ export function ProductGallery({
           priority
           sizes="(min-width: 1024px) 60vw, 100vw"
         />
-      </div>
+      </MaskReveal>
       {resolved.length > 1 && (
         <div className="flex gap-3">
           {resolved.map((img, i) => (

@@ -1,43 +1,57 @@
 "use client";
 
-import { motion, useReducedMotion, type Variants } from "motion/react";
-import type { ReactNode } from "react";
+import { motion, type Variants } from "motion/react";
+import { useRef, type ReactNode } from "react";
+import { EASE_EDITORIAL, VIEWPORT_DEFAULT } from "@/components/motion/constants";
+import { useReducedMotion } from "@/components/motion/use-reduced-motion";
+import { useInViewSafe } from "@/components/motion/use-in-view-safe";
 
-export const EASE_EDITORIAL: [number, number, number, number] = [0.16, 1, 0.3, 1];
+export { EASE_EDITORIAL };
 
 /**
  * Fades + lifts a section into view once, the first time it enters the viewport.
  * Respects prefers-reduced-motion by rendering with no animation at all.
+ *
+ * Uses `useInView` (an explicit ref + IntersectionObserver hook) plus `animate`, not the
+ * declarative `whileInView` prop — `whileInView` was empirically found to get stuck permanently
+ * in its hidden state for some below-the-fold elements in this app (confirmed via computed-style
+ * inspection on the homepage's final-CTA image). `useInView` is proven reliable here instead.
  */
 export function Reveal({
   children,
   className,
   delay = 0,
   y = 20,
-  amount = 0.2,
+  amount = VIEWPORT_DEFAULT.amount,
+  as = "div",
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
   y?: number;
   amount?: number;
+  as?: "div" | "aside" | "section";
 }) {
   const reduceMotion = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInViewSafe(ref, { once: true, amount });
+  const Tag = motion[as];
 
   if (reduceMotion) {
-    return <div className={className}>{children}</div>;
+    const StaticTag = as;
+    return <StaticTag className={className}>{children}</StaticTag>;
   }
 
   return (
-    <motion.div
+    <Tag
+      ref={ref as React.RefObject<null>}
       className={className}
       initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount }}
+      animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y }}
       transition={{ duration: 0.6, delay, ease: EASE_EDITORIAL }}
     >
       {children}
-    </motion.div>
+    </Tag>
   );
 }
 
@@ -64,6 +78,8 @@ export function RevealGroup({
   amount?: number;
 }) {
   const reduceMotion = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInViewSafe(ref, { once: true, amount });
 
   if (reduceMotion) {
     return <div className={className}>{children}</div>;
@@ -71,11 +87,11 @@ export function RevealGroup({
 
   return (
     <motion.div
+      ref={ref}
       className={className}
       variants={groupVariants}
       initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, amount }}
+      animate={inView ? "show" : "hidden"}
     >
       {children}
     </motion.div>

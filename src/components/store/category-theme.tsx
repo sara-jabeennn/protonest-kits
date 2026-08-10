@@ -73,12 +73,19 @@ function WaveformIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/**
+ * Categories are differentiated by icon shape only, not by color — the palette has exactly one
+ * interactive/accent hue (safety-orange). All entries deliberately share the same accent.
+ */
+const ACCENT = "#FF5A36";
+const ACCENT_SOFT = "rgba(255,90,54,0.14)";
+
 export const CATEGORY_THEME: Record<string, CategoryTheme> = {
-  arduino: { accent: "#3b82f6", accentSoft: "rgba(59,130,246,0.16)", Icon: ChipIcon },
-  robotics: { accent: "#818cf8", accentSoft: "rgba(129,140,248,0.16)", Icon: RoboticsIcon },
-  iot: { accent: "#22d3ee", accentSoft: "rgba(34,211,238,0.16)", Icon: WifiIcon },
-  "raspberry-pi": { accent: "#2dd4bf", accentSoft: "rgba(45,212,191,0.16)", Icon: BoardIcon },
-  "sensors-automation": { accent: "#38bdf8", accentSoft: "rgba(56,189,248,0.16)", Icon: WaveformIcon },
+  arduino: { accent: ACCENT, accentSoft: ACCENT_SOFT, Icon: ChipIcon },
+  robotics: { accent: ACCENT, accentSoft: ACCENT_SOFT, Icon: RoboticsIcon },
+  iot: { accent: ACCENT, accentSoft: ACCENT_SOFT, Icon: WifiIcon },
+  "raspberry-pi": { accent: ACCENT, accentSoft: ACCENT_SOFT, Icon: BoardIcon },
+  "sensors-automation": { accent: ACCENT, accentSoft: ACCENT_SOFT, Icon: WaveformIcon },
 };
 
 export const DEFAULT_CATEGORY_THEME: CategoryTheme = CATEGORY_THEME.arduino;

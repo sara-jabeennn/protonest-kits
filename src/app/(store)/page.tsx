@@ -3,42 +3,131 @@ import { ButtonLink } from "@/components/ui/button";
 import { SectionHeading } from "@/components/store/section-heading";
 import { ProductCard } from "@/components/store/product-card";
 import { FeaturedProductCard } from "@/components/store/featured-product-card";
+import { FeaturedEditorial } from "@/components/store/featured-editorial";
 import { HomeHero } from "@/components/store/home-hero";
+import { ProductImage } from "@/components/store/product-image";
+import { StoryChooseVisual, StoryBuildVisual, StoryUnderstandVisual } from "@/components/store/story-visuals";
 import { CategoryMarquee } from "@/components/motion/category-marquee";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
+import { SectionCurtain } from "@/components/motion/section-curtain";
+import { StoryStepper, type StoryChapter } from "@/components/motion/story-stepper";
+import { MaskReveal } from "@/components/motion/mask-reveal";
+import { LineReveal } from "@/components/motion/line-reveal";
+import { NumberReveal } from "@/components/motion/number-reveal";
 import { resolveProductImages } from "@/lib/product-images";
-import { getFeaturedProducts, getBestSellingProducts } from "@/services/catalogue.service";
+import {
+  getFeaturedProducts,
+  getBestSellingProducts,
+  getCatalogueStats,
+  getProductDetailBySlug,
+} from "@/services/catalogue.service";
 import { DIFFICULTY_LABELS } from "@/lib/utils";
-import { PackageSearch, Wrench, Lightbulb, ArrowRight, Boxes } from "lucide-react";
+import { PackageSearch, Wrench, Lightbulb, ArrowRight } from "lucide-react";
 
-const HOW_IT_WORKS = [
-  {
-    icon: PackageSearch,
-    title: "Choose",
-    description: "Browse by difficulty, technology, or category and find the right project for you.",
-  },
-  {
-    icon: Wrench,
-    title: "Build",
-    description: "Follow the included guide to assemble, wire, and program your kit from scratch.",
-  },
-  {
-    icon: Lightbulb,
-    title: "Understand",
-    description: "Learn what each component does and why the circuit works, not just how to copy it.",
-  },
-];
+const CONTROLLER_HINTS = ["arduino", "esp32", "raspberry pi", "controller", "board", "microcontroller"];
+const INPUT_HINTS = ["sensor", "motion", "pir", "button", "switch", "microphone", "joystick", "potentiometer", "touch"];
+const OUTPUT_HINTS = ["camera", "buzzer", "led", "display", "screen", "motor", "speaker", "relay", "servo"];
 
 export default async function HomePage() {
-  const [featured, bestSellers] = await Promise.all([
+  const [featured, bestSellers, stats] = await Promise.all([
     getFeaturedProducts(6),
     getBestSellingProducts(4),
+    getCatalogueStats(),
   ]);
 
   const heroProduct = featured[0] ?? bestSellers[0] ?? null;
   const gridFeatured = featured.filter((p) => p.id !== heroProduct?.id).slice(0, 3);
   const [large, ...small] = gridFeatured;
   const heroImages = heroProduct ? resolveProductImages(heroProduct.slug, heroProduct.images) : [];
+  const heroComponentCount = heroProduct?._count.components ?? 0;
+  const heroBuildHours = heroProduct ? Number(heroProduct.estimatedBuildHours) : 0;
+
+  const heroDetail = heroProduct ? await getProductDetailBySlug(heroProduct.slug) : null;
+  const heroComponents =
+    heroDetail?.product.components.map((c) => ({
+      id: c.id,
+      name: c.component.name,
+      quantityRequired: c.quantityRequired,
+    })) ?? [];
+
+  const controllerIndex = heroComponents.findIndex((c) =>
+    CONTROLLER_HINTS.some((hint) => c.name.toLowerCase().includes(hint))
+  );
+  const controller = heroComponents[controllerIndex >= 0 ? controllerIndex : 0] ?? null;
+  const otherComponents = heroComponents.filter((_, i) => i !== (controllerIndex >= 0 ? controllerIndex : 0));
+
+  // Split the remaining BOM into the roles the "Understand" scene draws as a signal-flow diagram —
+  // matched by keyword against real component names, never invented. Anything that doesn't read as
+  // a sensor/input or an actuator/output (wire packs, power adapters, mounting hardware) is
+  // "supporting" and left out of the flow itself rather than mis-labelled as input or output.
+  const inputComponents = otherComponents.filter((c) =>
+    INPUT_HINTS.some((hint) => c.name.toLowerCase().includes(hint))
+  );
+  const outputComponents = otherComponents.filter(
+    (c) =>
+      !inputComponents.includes(c) && OUTPUT_HINTS.some((hint) => c.name.toLowerCase().includes(hint))
+  );
+  const supportingComponents = otherComponents.filter(
+    (c) => !inputComponents.includes(c) && !outputComponents.includes(c)
+  );
+
+  const chooseProducts = [heroProduct, ...featured, ...bestSellers]
+    .filter((p): p is NonNullable<typeof p> => Boolean(p))
+    .filter((p, i, arr) => arr.findIndex((x) => x.id === p.id) === i)
+    .slice(0, 3)
+    .map((p) => ({
+      id: p.id,
+      slug: p.slug,
+      name: p.name,
+      images: p.images,
+      difficulty: p.difficulty,
+      category: p.category.name,
+      technologies: p.technologies,
+      estimatedBuildHours: Number(p.estimatedBuildHours),
+    }));
+
+  const chapters: StoryChapter[] = [
+    {
+      title: "Choose",
+      description: `Start with the ${heroProduct?.name ?? "right kit"} — or browse by difficulty and technology to find your own.`,
+      icon: <PackageSearch className="h-5 w-5 text-accent" />,
+      visual:
+        heroProduct && chooseProducts.length > 0 ? (
+          <StoryChooseVisual products={chooseProducts} selectedId={heroProduct.id} />
+        ) : (
+          <div className="h-full w-full bg-image-canvas" />
+        ),
+    },
+    {
+      title: "Build",
+      description: `Assemble and wire every real part in the ${heroProduct?.name ?? "kit"}'s bill of materials, then program it from scratch.`,
+      icon: <Wrench className="h-5 w-5 text-accent" />,
+      visual: heroProduct ? (
+        <StoryBuildVisual
+          product={{ slug: heroProduct.slug, name: heroProduct.name, images: heroImages }}
+          components={heroComponents}
+        />
+      ) : (
+        <div className="h-full w-full bg-image-canvas" />
+      ),
+    },
+    {
+      title: "Understand",
+      description: "See how input, controller, and output roles connect — not just how to copy the wiring.",
+      icon: <Lightbulb className="h-5 w-5 text-accent" />,
+      visual:
+        heroProduct && controller ? (
+          <StoryUnderstandVisual
+            controller={controller}
+            inputs={inputComponents}
+            outputs={outputComponents}
+            supporting={supportingComponents}
+          />
+        ) : (
+          <div className="h-full w-full bg-image-canvas" />
+        ),
+    },
+  ];
 
   return (
     <>
@@ -49,6 +138,8 @@ export default async function HomePage() {
           productHref={`/products/${heroProduct.slug}`}
           categoryName={heroProduct.category.name}
           difficulty={DIFFICULTY_LABELS[heroProduct.difficulty] ?? heroProduct.difficulty}
+          componentCount={heroComponentCount}
+          buildHours={heroBuildHours}
         />
       )}
 
@@ -67,9 +158,14 @@ export default async function HomePage() {
             }
           />
           <RevealGroup className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <RevealItem className="lg:row-span-2">
-              <FeaturedProductCard product={large} />
-            </RevealItem>
+            <div className="flex flex-col gap-6">
+              <RevealItem>
+                <FeaturedProductCard product={large} />
+              </RevealItem>
+              <RevealItem className="flex-1">
+                <FeaturedEditorial />
+              </RevealItem>
+            </div>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-1">
               {small.map((product) => (
                 <RevealItem key={product.id}>
@@ -81,7 +177,7 @@ export default async function HomePage() {
         </Container>
       )}
 
-      <section className="border-y border-border bg-image-canvas py-20 sm:py-28">
+      <section className="border-y border-border bg-image-canvas py-14 sm:py-20">
         <Container>
           <Reveal>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">Process</p>
@@ -89,20 +185,9 @@ export default async function HomePage() {
               Choose. Build. Understand.
             </h2>
           </Reveal>
-          <RevealGroup className="mt-14 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-3">
-            {HOW_IT_WORKS.map((step, i) => (
-              <RevealItem key={step.title} className="relative">
-                <span className="font-display text-6xl text-dark-text-on-light/15">0{i + 1}</span>
-                <div className="mt-2 flex items-center gap-2.5">
-                  <step.icon className="h-5 w-5 text-accent" strokeWidth={1.75} />
-                  <h3 className="text-lg font-semibold text-dark-text-on-light">{step.title}</h3>
-                </div>
-                <p className="mt-2 max-w-xs text-sm leading-relaxed text-dark-text-on-light/65">
-                  {step.description}
-                </p>
-              </RevealItem>
-            ))}
-          </RevealGroup>
+          <div className="mt-8">
+            <StoryStepper chapters={chapters} />
+          </div>
         </Container>
       </section>
 
@@ -130,17 +215,23 @@ export default async function HomePage() {
 
           <Reveal delay={0.1} className="grid grid-cols-2 gap-4">
             {[
-              { icon: Boxes, label: "Shared components", value: "22+" },
-              { icon: PackageSearch, label: "Kits in catalogue", value: "12" },
-              { icon: Wrench, label: "BOM lines tracked", value: "60+" },
-              { icon: Lightbulb, label: "Bottleneck-aware", value: "Always" },
+              { icon: PackageSearch, label: "Shared components", value: stats.componentCount, suffix: "+" },
+              { icon: Wrench, label: "Kits in catalogue", value: stats.productCount, suffix: "" },
+              { icon: Lightbulb, label: "BOM lines tracked", value: stats.bomLineCount, suffix: "+" },
             ].map((stat) => (
               <div key={stat.label} className="rounded-[var(--radius-card)] border border-border bg-surface p-5">
                 <stat.icon className="h-5 w-5 text-accent" strokeWidth={1.75} />
-                <p className="mt-4 text-2xl font-semibold text-foreground">{stat.value}</p>
+                <p className="mt-4 text-2xl font-semibold text-foreground">
+                  <NumberReveal value={stat.value} suffix={stat.suffix} />
+                </p>
                 <p className="mt-1 text-xs text-muted">{stat.label}</p>
               </div>
             ))}
+            <div className="rounded-[var(--radius-card)] border border-border bg-surface p-5">
+              <PackageSearch className="h-5 w-5 text-accent" strokeWidth={1.75} />
+              <p className="mt-4 text-2xl font-semibold text-foreground">Always</p>
+              <p className="mt-1 text-xs text-muted">Bottleneck-aware</p>
+            </div>
           </Reveal>
         </div>
       </Container>
@@ -160,23 +251,37 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section className="bg-image-canvas py-24 sm:py-32">
-        <Container>
-          <Reveal className="flex flex-col items-start gap-6">
-            <h2 className="font-display max-w-2xl text-[clamp(2.25rem,5.5vw,4.25rem)] leading-[1.05] text-dark-text-on-light">
-              Ready to build your next project?
-            </h2>
-            <ButtonLink
-              href="/products"
-              size="lg"
-              className="bg-dark-text-on-light text-image-canvas hover:opacity-90"
-            >
-              Shop all kits
-              <ArrowRight className="h-4 w-4" />
-            </ButtonLink>
-          </Reveal>
-        </Container>
-      </section>
+      <SectionCurtain panelClassName="bg-background-elevated">
+        <section className="relative overflow-hidden bg-image-canvas py-24 sm:py-32">
+          <Container className="relative grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
+            <Reveal className="flex flex-col items-start gap-6">
+              <h2 className="font-display max-w-2xl text-[clamp(2.5rem,6vw,4.75rem)] leading-[1.02] text-dark-text-on-light">
+                Stop watching projects.
+                <br />
+                Start building one.
+              </h2>
+              <LineReveal className="max-w-[8rem]" />
+              <ButtonLink
+                href="/products"
+                size="lg"
+                className="bg-dark-text-on-light text-image-canvas hover:opacity-90"
+              >
+                Shop all kits
+                <ArrowRight className="h-4 w-4" />
+              </ButtonLink>
+            </Reveal>
+
+            {heroImages[0] && heroProduct && (
+              <MaskReveal
+                direction="right"
+                className="relative hidden h-64 rounded-[var(--radius-card-lg)] bg-surface shadow-[var(--shadow-card)] sm:-mr-6 lg:block lg:h-80"
+              >
+                <ProductImage images={heroImages} slug={heroProduct.slug} alt={heroProduct.name} className="h-full w-full bg-transparent" />
+              </MaskReveal>
+            )}
+          </Container>
+        </section>
+      </SectionCurtain>
     </>
   );
 }

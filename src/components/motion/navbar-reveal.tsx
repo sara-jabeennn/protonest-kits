@@ -1,8 +1,9 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { EASE_EDITORIAL } from "@/components/motion/reveal";
+import { EASE_EDITORIAL } from "@/components/motion/constants";
+import { useReducedMotion } from "@/components/motion/use-reduced-motion";
 
 export function NavbarReveal({ children }: { children: ReactNode }) {
   const reduceMotion = useReducedMotion();

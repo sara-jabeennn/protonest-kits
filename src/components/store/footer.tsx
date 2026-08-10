@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { Logo } from "@/components/store/logo";
+import { LineReveal } from "@/components/motion/line-reveal";
 
 const COLUMNS = [
   {
@@ -32,6 +33,9 @@ const COLUMNS = [
 export function Footer() {
   return (
     <footer className="mt-24 border-t border-border bg-background-elevated">
+      <Container className="pt-8">
+        <LineReveal className="max-w-[10rem]" />
+      </Container>
       <Container className="grid grid-cols-2 gap-10 py-14 md:grid-cols-4">
         <div className="col-span-2 md:col-span-1">
           <Logo />

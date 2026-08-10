@@ -99,9 +99,32 @@ async function main() {
   }
 
   console.log("Seeding admin account...");
-  const adminEmail = process.env.ADMIN_SEED_EMAIL ?? "admin@protonestkits.com";
-  const adminPassword = process.env.ADMIN_SEED_PASSWORD ?? "Admin123!Change";
-  const adminName = process.env.ADMIN_SEED_NAME ?? "ProtoNest Admin";
+  const isProduction = process.env.NODE_ENV === "production";
+
+  let adminEmail: string;
+  let adminPassword: string;
+  let adminName: string;
+
+  if (isProduction) {
+    const { ADMIN_SEED_EMAIL, ADMIN_SEED_PASSWORD, ADMIN_SEED_NAME } = process.env;
+    const missing = [
+      !ADMIN_SEED_EMAIL && "ADMIN_SEED_EMAIL",
+      !ADMIN_SEED_PASSWORD && "ADMIN_SEED_PASSWORD",
+      !ADMIN_SEED_NAME && "ADMIN_SEED_NAME",
+    ].filter(Boolean);
+    if (missing.length > 0) {
+      throw new Error(
+        `Refusing to seed in production: missing required environment variable(s): ${missing.join(", ")}.`,
+      );
+    }
+    adminEmail = ADMIN_SEED_EMAIL!;
+    adminPassword = ADMIN_SEED_PASSWORD!;
+    adminName = ADMIN_SEED_NAME!;
+  } else {
+    adminEmail = process.env.ADMIN_SEED_EMAIL ?? "admin@protonestkits.com";
+    adminPassword = process.env.ADMIN_SEED_PASSWORD ?? "Admin123!Change";
+    adminName = process.env.ADMIN_SEED_NAME ?? "ProtoNest Admin";
+  }
 
   await prisma.user.upsert({
     where: { email: adminEmail },
@@ -114,6 +137,14 @@ async function main() {
       phone: "+92 300 0000000",
     },
   });
+  console.log(`Admin account seeded: ${adminEmail}`);
+
+  const seedDemoData = process.env.SEED_DEMO_DATA === "true";
+  if (!seedDemoData) {
+    console.log("SEED_DEMO_DATA is not 'true' — skipping demo customers, historical orders, and demo contact message.");
+    console.log("Seed complete.");
+    return;
+  }
 
   console.log("Seeding demo customers...");
   const demoCustomers = [
@@ -269,7 +300,6 @@ async function main() {
   });
 
   console.log("Seed complete.");
-  console.log(`Admin login: ${adminEmail} / ${adminPassword}`);
   console.log(`Demo customer login: ${demoCustomers[0].email} / ${demoPassword}`);
 }
 
